@@ -39,13 +39,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     vim \
     && rm -rf /var/lib/apt/lists/*
 
-# Simulator runtime: ros_gz pulls in Ignition Fortress; RViz and robot_state_publisher are used by the launch files
+# Simulator runtime: ros_gz pulls in Ignition Fortress; RViz and robot_state_publisher are used by the launch files;
+# ign_ros2_control + ros2_controllers run the dy2026 arm/mast/claw controllers in Gazebo
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-ros-gz \
     ros-humble-rviz2 \
     ros-humble-robot-state-publisher \
     ros-humble-joint-state-publisher-gui \
     ros-humble-sdformat-urdf \
+    ros-humble-ign-ros2-control \
+    ros-humble-ros2-control \
+    ros-humble-ros2-controllers \
     && rm -rf /var/lib/apt/lists/*
 
 # Rerun C++ SDK for streaming the robot to a Rerun viewer on the host (urdf_to_rerun).
@@ -92,4 +96,4 @@ COPY --chmod=755 docker/start-desktop.sh /usr/local/bin/start-desktop
 EXPOSE 5901 6080
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["ros2", "launch", "ros_gz_example_bringup", "diff_drive.launch.py"]
+CMD ["ros2", "launch", "sim_bringup", "main_sim.launch.py"]
