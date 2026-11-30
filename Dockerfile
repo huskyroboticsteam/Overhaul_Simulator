@@ -50,6 +50,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-ign-ros2-control \
     ros-humble-ros2-control \
     ros-humble-ros2-controllers \
+    ros-humble-rqt ros-humble-rqt-common-plugins \
     && rm -rf /var/lib/apt/lists/*
 
 # Rerun C++ SDK for streaming the robot to a Rerun viewer on the host (urdf_to_rerun).
