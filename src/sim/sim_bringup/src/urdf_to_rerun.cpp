@@ -125,7 +125,7 @@ public:
     RCLCPP_INFO(get_logger(), "Streaming to Rerun viewer at %s", url.c_str());
 
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(get_clock());
-    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
+    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_, this, false);
 
     description_sub_ = create_subscription<std_msgs::msg::String>(
       "robot_description", rclcpp::QoS(1).transient_local(),

@@ -1,0 +1,48 @@
+# ros2_control controllers for the dy2026 rover in Gazebo (ign_ros2_control).
+# Joints are declared in sim_description/models/dy2026_simple/urdf/dy2026.ros2_control.xacro.
+# The drive (wheels + steering) is left to the swerve controller and is not here.
+# Joint states come from Gazebo's JointStatePublisher (all joints), so there is no
+# joint_state_broadcaster.
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    mast_controller:
+      type: forward_command_controller/ForwardCommandController
+    gripper_controller:
+      type: forward_command_controller/ForwardCommandController
+
+# Trajectories on /arm_controller/joint_trajectory (or the follow_joint_trajectory action)
+arm_controller:
+  ros__parameters:
+    joints:
+      - arm_rail_joint
+      - arm_shoulder_joint
+      - arm_elbow_joint
+      - arm_wrist_roll_joint
+      - arm_wrist_pitch_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+
+# Positions [m] on /mast_controller/commands (std_msgs/Float64MultiArray)
+mast_controller:
+  ros__parameters:
+    joints:
+      - mast_lower_joint
+      - mast_upper_joint
+    interface_name: position
+
+# Left claw position [m] on /gripper_controller/commands; the right claw mimics it
+gripper_controller:
+  ros__parameters:
+    joints:
+      - claw_left_joint
+    interface_name: position

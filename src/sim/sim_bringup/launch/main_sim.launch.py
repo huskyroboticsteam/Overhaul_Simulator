@@ -28,9 +28,11 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, GroupAction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler, Shutdown
+from launch.event_handlers import OnProcessExit
 from launch.conditions import IfCondition, UnlessCondition
-from launch.substitutions import LaunchConfiguration
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PythonExpression
 
 from launch_ros.actions import Node, PushRosNamespace
 
@@ -40,16 +42,26 @@ MODEL_NAME = 'dy2026_simple'
 
 
 def generate_launch_description():
-    pkg_project_description = get_package_share_directory('sim_description')
-    pkg_project_gazebo = get_package_share_directory('sim_gazebo')
+    pkg_description = get_package_share_directory('sim_description')
+    pkg_gazebo = get_package_share_directory('sim_gazebo')
     pkg_rover = get_package_share_directory('rover')
-    pkg_project_bringup = get_package_share_directory('sim_bringup')
+    pkg_bringup = get_package_share_directory('sim_bringup')
+    pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    urdf_file = os.path.join(
-        pkg_project_description, 'models', MODEL_NAME, 'urdf', f'{MODEL_NAME}.urdf.xacro')
-    robot_desc = xacro.process_file(urdf_file).toxml()
 
-    use_gui = LaunchConfiguration('use_gui')
+    urdf_file = os.path.join(pkg_description, 'models', MODEL_NAME, 'urdf', 'dy2026.urdf.xacro')
+    controllers_file = os.path.join(pkg_bringup, 'config', 'dy2026_controllers.yaml')
+    robot_desc = xacro.process_file(
+        urdf_file, mappings={'controllers_file': controllers_file}).toxml()
+    world = os.path.join(pkg_gazebo, 'worlds', 'dy2026.sdf')
+
+    gz_sim = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
+        launch_arguments={'gz_args': PythonExpression([
+            "'-r ", "' + ('' if '", LaunchConfiguration('gui'), "' == 'true' else '-s ') + '",
+            world, "'"])}.items(),
+    )
+
     # Overhaul Nodes
     rover = Node(
         package='rover',
@@ -69,29 +81,10 @@ def generate_launch_description():
         package='ros_gz_bridge',
         executable='parameter_bridge',
         parameters=[{
-            'config_file': os.path.join(pkg_project_bringup, 'config', 'sim_bridge.yaml'),
+            'config_file': os.path.join(pkg_bringup, 'config', 'sim_bridge.yaml'),
             'qos_overrides./tf_static.publisher.durability': 'transient_local',
         }],
         output='screen'
-    )
-
-
-    # Slider GUI for moving the joints by hand
-    joint_state_publisher_gui = Node(
-        package='joint_state_publisher_gui',
-        executable='joint_state_publisher_gui',
-        name='joint_state_publisher_gui',
-        output='screen',
-        condition=IfCondition(use_gui),
-    )
-
-    # Publishes all joints at zero when the GUI is disabled
-    joint_state_publisher = Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        name='joint_state_publisher',
-        output='screen',
-        condition=UnlessCondition(use_gui),
     )
 
     # Takes the description and joint angles as inputs and publishes the 3D poses of the links
@@ -101,9 +94,16 @@ def generate_launch_description():
         name='robot_state_publisher',
         output='both',
         parameters=[
-            {'use_sim_time': False},
+            {'use_sim_time': True},
             {'robot_description': robot_desc},
         ],
+    )
+
+    spawn = Node(
+        package='ros_gz_sim',
+        executable='create',
+        arguments=['-topic', 'robot_description', '-name', MODEL_NAME, '-z', '0.05'],
+        output='screen',
     )
 
     # The rover stands on the map origin
@@ -128,22 +128,36 @@ def generate_launch_description():
         }],
     )
 
+    # Controllers come up once the robot (and with it the controller manager) exists
+    controllers = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['arm_controller', 'mast_controller', 'gripper_controller',
+                   '--controller-manager', '/controller_manager'],
+        output='screen',
+    )
+    # Gazebo and Controller Nodes do not shutdown when using ctrl + c, so this enforces they do. 
+    shutdown_on_exit = RegisterEventHandler(
+        OnProcessExit(
+            target_action=rover,
+            on_exit=[Shutdown(reason='Main node exited, stopping Gazebo.')]
+        )
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument('rerun_url',
                               default_value='rerun+http://host.docker.internal:9876/proxy',
                               description='gRPC address of the Rerun viewer.'),
-        DeclareLaunchArgument('use_gui', default_value='false',
-                              description='Use joint_state_publisher_gui sliders '
-                                          '(needs the container desktop).'),
-        GroupAction([
-            PushRosNamespace(MODEL_NAME),
-            joint_state_publisher_gui,
-            joint_state_publisher,
+        DeclareLaunchArgument('gui', default_value='false',
+                              description='Open the Gazebo GUI (false: server only).'),
             robot_state_publisher,
             map_to_footprint,
-            urdf_to_rerun,
+            bridge,
+            gz_sim,
             drive, 
-            rover, 
-            bridge, 
-        ]),
+            rover,
+            urdf_to_rerun,
+            spawn, 
+            RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=[controllers])),
+            shutdown_on_exit
     ])

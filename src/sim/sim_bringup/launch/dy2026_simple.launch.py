@@ -43,7 +43,7 @@ def generate_launch_description():
     pkg_project_description = get_package_share_directory('sim_description')
 
     urdf_file = os.path.join(
-        pkg_project_description, 'models', MODEL_NAME, 'urdf', f'{MODEL_NAME}.urdf.xacro')
+        pkg_project_description, 'models', MODEL_NAME, 'urdf', 'dy2026.urdf.xacro')
     robot_desc = xacro.process_file(urdf_file).toxml()
 
     use_gui = LaunchConfiguration('use_gui')

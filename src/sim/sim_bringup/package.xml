@@ -19,6 +19,12 @@
   <depend>tf2_ros</depend>
   <depend>urdf</depend>
   <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <!-- dy2026_gazebo.launch.py: ros2_control in Gazebo -->
+  <exec_depend>ign_ros2_control</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>forward_command_controller</exec_depend>
   <depend>ament_index_cpp</depend>
 
   <depend>sim_description</depend>
