@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- ros2_control joints of the dy2026 rover in Gazebo (ign_ros2_control). Included by
+     dy2026.urdf.xacro; controllers are in sim_bringup/config/dy2026_controllers.yaml.
+
+     The drive joints (wheel_*_joint, steer_*_joint) are deliberately not listed: the swerve
+     controller commands them. The suspension joints are passive. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro name="position_joint" params="name">
+        <joint name="${name}">
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </xacro:macro>
+
+    <ros2_control name="dy2026_gazebo" type="system">
+        <hardware>
+            <plugin>ign_ros2_control/IgnitionSystem</plugin>
+        </hardware>
+
+        <!-- Arm -->
+        <xacro:position_joint name="arm_rail_joint"/>
+        <xacro:position_joint name="arm_shoulder_joint"/>
+        <xacro:position_joint name="arm_elbow_joint"/>
+        <xacro:position_joint name="arm_wrist_roll_joint"/>
+        <xacro:position_joint name="arm_wrist_pitch_joint"/>
+
+        <!-- Mast -->
+        <xacro:position_joint name="mast_lower_joint"/>
+        <xacro:position_joint name="mast_upper_joint"/>
+
+        <!-- Claws: the right claw mirrors the left (same as the URDF mimic, which Gazebo
+             Fortress physics ignores, so ign_ros2_control enforces it) -->
+        <xacro:position_joint name="claw_left_joint"/>
+        <joint name="claw_right_joint">
+            <param name="mimic">claw_left_joint</param>
+            <param name="multiplier">1</param>
+            <command_interface name="position"/>
+            <state_interface name="position"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </ros2_control>
+
+</robot>

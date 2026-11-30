@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!-- Gazebo (Ignition Fortress) tags for the dy2026 rover: contact surfaces and model plugins.
+     Included by dy2026.urdf.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Contact surfaces -->
+
+    <!-- Rubber tyres -->
+    <xacro:macro name="tyre_surface" params="link">
+        <gazebo reference="${link}">
+            <mu1>1.0</mu1>
+            <mu2>1.0</mu2>
+        </gazebo>
+    </xacro:macro>
+    <xacro:tyre_surface link="wheel_front_left"/>
+    <xacro:tyre_surface link="wheel_rear_left"/>
+    <xacro:tyre_surface link="wheel_rear_right"/>
+    <xacro:tyre_surface link="wheel_front_right"/>
+
+    <!-- Grippy claws so they can hold things -->
+    <gazebo reference="claw_left">
+        <mu1>1.5</mu1>
+        <mu2>1.5</mu2>
+    </gazebo>
+    <gazebo reference="claw_right">
+        <mu1>1.5</mu1>
+        <mu2>1.5</mu2>
+    </gazebo>
+
+
+    <!-- Model plugins -->
+
+    <!-- Rocker differential: the linkage between the rockers and the differential bar is a
+         closed loop, which URDF can't describe. The plugin couples the two rockers with a
+         stiff spring-damper (so they move like the real differential) and drives the bar to
+         follow them. Ratios come from the CAD (generated file). -->
+    <gazebo>
+        <plugin filename="RockerDifferentialSystem"
+                name="sim_gazebo::RockerDifferentialSystem">
+            <left_joint>rocker_left_joint</left_joint>
+            <right_joint>rocker_right_joint</right_joint>
+            <bar_joint>differential_joint</bar_joint>
+            <left_ratio>${rocker_left_joint_differential_ratio}</left_ratio>
+            <right_ratio>${rocker_right_joint_differential_ratio}</right_ratio>
+            <!-- rocker coupling, Nm/rad and Nm*s/rad of rocker angle mismatch -->
+            <stiffness>6000</stiffness>
+            <damping>150</damping>
+            <!-- bar tracking gain, 1/s -->
+            <bar_gain>50</bar_gain>
+        </plugin>
+    </gazebo>
+
+    <!-- Joint states for every joint (ros2_control only knows the joints it commands, not
+         the suspension or drive), bridged to /joint_states for robot_state_publisher -->
+    <gazebo>
+        <plugin filename="ignition-gazebo-joint-state-publisher-system"
+                name="ignition::gazebo::systems::JointStatePublisher"/>
+    </gazebo>
+
+    <!-- ros2_control (arm, mast, claws); only when a controller config is given -->
+    <xacro:if value="${'$(arg controllers_file)' != ''}">
+        <gazebo>
+            <plugin filename="libign_ros2_control-system.so"
+                    name="ign_ros2_control::IgnitionROS2ControlPlugin">
+                <parameters>$(arg controllers_file)</parameters>
+            </plugin>
+        </gazebo>
+    </xacro:if>
+
+    <!-- Swerve drive (wheel_*_joint velocity, steer_*_joint angle): TODO, custom controller.
+         Attach its plugin here, e.g.
+    <gazebo>
+        <plugin filename="SwerveSystem" name="sim_gazebo::SwerveSystem"/>
+    </gazebo>
+    -->
+
+</robot>

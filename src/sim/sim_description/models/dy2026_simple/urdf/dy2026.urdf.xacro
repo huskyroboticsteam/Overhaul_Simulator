@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!-- dy2026 rover for simulation: the generated CAD model plus the hand-written simulation
+     config. Launch files load this file, not dy2026_simple.urdf.xacro.
+
+     dy2026_simple.urdf.xacro      generated from CAD (tools/simplify_dy2026), never edited
+     dy2026.gazebo.xacro           Gazebo link/joint tags and model plugins
+     dy2026.ros2_control.xacro     ros2_control joints (arm, mast, claws)
+     dy2026.sensors.xacro          simulated sensors
+
+     Arg controllers_file: ros2_control controller config for Gazebo. Leave empty outside
+     Gazebo (RViz/Rerun); the ros2_control plugin is then left out. -->
+<robot name="dy2026_simple" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:arg name="controllers_file" default=""/>
+
+    <!-- Joint properties per group, used by the generated joints. Defined before the
+         include so they replace its fallback values. Effort in Nm (N for sliders),
+         velocity in rad/s (m/s), damping in Nm*s/rad (N*s/m), friction in Nm (N).
+         Placeholders until the real motor specs are filled in. -->
+
+    <!-- Passive suspension: high effort so the rocker differential plugin is never clamped -->
+    <xacro:property name="suspension_effort" value="1000"/>
+    <xacro:property name="suspension_velocity" value="10"/>
+    <xacro:property name="suspension_damping" value="2.0"/>
+    <xacro:property name="suspension_friction" value="0"/>
+
+    <!-- Drive (wheels + steering): driven by the swerve plugin, not ros2_control -->
+    <xacro:property name="wheel_effort" value="20"/>
+    <xacro:property name="wheel_velocity" value="15"/>
+    <xacro:property name="wheel_damping" value="0.05"/>
+    <xacro:property name="wheel_friction" value="0"/>
+
+    <xacro:property name="steer_effort" value="10"/>
+    <xacro:property name="steer_velocity" value="6"/>
+    <xacro:property name="steer_damping" value="0.5"/>
+    <xacro:property name="steer_friction" value="0"/>
+
+    <!-- Mast sliders -->
+    <xacro:property name="mast_effort" value="200"/>
+    <xacro:property name="mast_velocity" value="0.1"/>
+    <xacro:property name="mast_damping" value="10"/>
+    <xacro:property name="mast_friction" value="0"/>
+
+    <!-- Arm -->
+    <xacro:property name="arm_rail_effort" value="200"/>
+    <xacro:property name="arm_rail_velocity" value="0.1"/>
+    <xacro:property name="arm_rail_damping" value="10"/>
+    <xacro:property name="arm_rail_friction" value="0"/>
+
+    <xacro:property name="arm_shoulder_effort" value="30"/>
+    <xacro:property name="arm_shoulder_velocity" value="2"/>
+    <xacro:property name="arm_shoulder_damping" value="1.0"/>
+    <xacro:property name="arm_shoulder_friction" value="0"/>
+
+    <xacro:property name="arm_elbow_effort" value="15"/>
+    <xacro:property name="arm_elbow_velocity" value="2"/>
+    <xacro:property name="arm_elbow_damping" value="0.5"/>
+    <xacro:property name="arm_elbow_friction" value="0"/>
+
+    <!-- wrist roll and wrist pitch -->
+    <xacro:property name="arm_wrist_effort" value="5"/>
+    <xacro:property name="arm_wrist_velocity" value="3"/>
+    <xacro:property name="arm_wrist_damping" value="0.1"/>
+    <xacro:property name="arm_wrist_friction" value="0"/>
+
+    <xacro:property name="claw_effort" value="50"/>
+    <xacro:property name="claw_velocity" value="0.05"/>
+    <xacro:property name="claw_damping" value="5"/>
+    <xacro:property name="claw_friction" value="0"/>
+
+    <xacro:include filename="dy2026_simple.urdf.xacro"/>
+    <xacro:include filename="dy2026.gazebo.xacro"/>
+    <xacro:include filename="dy2026.ros2_control.xacro"/>
+    <xacro:include filename="dy2026.sensors.xacro"/>
+
+</robot>
