@@ -70,13 +70,22 @@ target_include_directories(
 target_link_libraries(SwerveSystem PRIVATE
   ignition-gazebo${GZ_SIM_VER}::ignition-gazebo${GZ_SIM_VER})
 
+# Rocker differential coupling for the dy2026 rover (see the source for details)
+add_library(RockerDifferentialSystem
+  SHARED
+  src/RockerDifferentialSystem.cc
+)
+
+target_link_libraries(RockerDifferentialSystem PRIVATE
+  ignition-gazebo${GZ_SIM_VER}::ignition-gazebo${GZ_SIM_VER})
+
 
 
 # Following 'install' directive ensures that the compiled libraries
 # of the 'BasicSystem' and 'FullSystem' targets will be copied
 # to the subfolder 'lib/ros_gz_example_gazebo' of the install directory.
 install(
-  TARGETS BasicSystem FullSystem SwerveSystem
+  TARGETS BasicSystem FullSystem SwerveSystem RockerDifferentialSystem
   DESTINATION lib/${PROJECT_NAME}
 )
 
