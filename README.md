@@ -21,18 +21,21 @@ Then open http://localhost:6080/vnc.html in a browser, or point a VNC client at 
 - To open a second terminal in a running container: `docker compose exec sim bash`
 - The image is built from `src/`, so rebuild it (`--build`) after code changes. For iterative work, use the VS Code devcontainer (*Reopen in Container*), which bind-mounts the repo and builds it in place.
 
-# Build/ Using
+# Build/ Using (with rerun)
 
-1. `cd /Overhaul_Simulator`
+1. In a terminal outside the ROS environment run `rerun`
 
-2. `source /opt/ros/humble/setup.bash`\
+2. `cd /Overhaul_Simulator`
+
+3. `source /opt/ros/humble/setup.bash`\
     -   If you are in the vmware VM use the instruction `. ~/ros2_humble/install/local_setup.bash`
 
-3. `colcon build --cmake-args -DBUILD_TESTING=ON`
+4. Run `colcon build --cmake-args -DBUILD_TESTING=ON` in a different terminal than the one you used for the command above. 
 
-4. `source install/setup.bash`
+5. `source install/setup.bash`
 
-5. `ros2 launch ros_gz_example_bringup diff_drive.launch.py`
+6. `ros2 launch sim_bringup main_sim.launch.py`
+
 
 # Shortcut commands
 The following bash script `./run_all.sh` runs all the 
