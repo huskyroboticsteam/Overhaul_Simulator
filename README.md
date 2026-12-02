@@ -1,3 +1,4 @@
+
 # Prereq
 
 Sim won't be running on docker as it only needs to run on the vms thus install ROS locally following this [tutorial](https://docs.ros.org/en/humble/Installation/Alternatives/Ubuntu-Development-Setup.html). Select binary install version. Stop at Environment setup.
