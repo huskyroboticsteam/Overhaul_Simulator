@@ -1428,7 +1428,7 @@
   </joint>
 
   <gazebo>
-    <!-- =========================== CONTROLLER =========================== -->
+    <!-- =========================== SwerveSystem CONTROLLER =========================== -->
     <!-- Each swerve module needs its own steering joint (yaw) and drive/wheel
          joint (spin) exposed to the plugin. Adjust plugin name/params to match
          the actual swerve controller you're using (this schema mirrors common
