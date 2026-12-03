@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Simulated sensors of the dy2026 rover. Included by dy2026.urdf.xacro. Each sensor
+     needs its system in the world file (sim_gazebo/worlds/dy2026.sdf). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- IMU at the chassis centre; Gazebo topic "imu" (needs the Imu world system) -->
+    <gazebo reference="base_link">
+        <sensor name="imu" type="imu">
+            <always_on>true</always_on>
+            <update_rate>100</update_rate>
+            <topic>imu</topic>
+        </sensor>
+    </gazebo>
+
+</robot>
