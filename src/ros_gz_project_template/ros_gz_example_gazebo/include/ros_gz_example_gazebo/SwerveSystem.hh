@@ -42,20 +42,6 @@ namespace ros_gz_example_gazebo
       gz::msgs::Twist request_state;
   };
 
-  const std::vector<std::string> DRIVE_UNITS{"back_left_steering_joint",
-                                              "back_right_steering_joint",
-                                              "front_left_steering_joint",
-                                              "front_right_steering_joint",
-                                              "back_left_wheel_joint",
-                                              "back_right_wheel_joint",
-                                              "front_left_wheel_joint",
-                                              "front_right_wheel_joint"};
-
-  const std::set<std::string> STEERING_UNITS{"back_left_steering_joint",
-                                             "back_right_steering_joint",
-                                             "front_left_steering_joint",
-                                             "front_right_steering_joint"};
-
   // PID constants
   // TODO put this into a yaml or some config so we can just fetch this on startup
   const double SUCCESS_THRESH = 0.1;
@@ -63,6 +49,11 @@ namespace ros_gz_example_gazebo
   const double PID_P = 10.0;
   const double PID_I = 0.1;
   const double PID_D = 0.1;
+
+  struct motor_state {
+    double velocity = 0.0;
+    double position = 0.0;
+  };
 
   // This is the main plugin's class. It must inherit from System and at least
   // one other interface.
@@ -119,14 +110,12 @@ namespace ros_gz_example_gazebo
 
       // Object that acts as subscriber and publisher for all inter
       // ROS communication 
-      gz::transport::Node node;
+      gz::transport::Node node_;
 
       // Reference to the current model stored during the config state
-      gz::sim::Model model{ignition::gazebo::v6::kNullEntity};
+      gz::sim::Model model_{ignition::gazebo::v6::kNullEntity};
 
-      std::map<std::string, double> motor_name_to_velocity {};
-
-      std::map<std::string, double> motor_name_to_rot {};
+      motor_state curr_motor_state_;
       
       std::vector<DriveRequest> rover_request;
 

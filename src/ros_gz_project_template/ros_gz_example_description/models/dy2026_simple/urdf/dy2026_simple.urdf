@@ -1437,6 +1437,7 @@
     <plugin
       filename="SwerveSystem"
       name="ros_gz_example_gazebo::SwerveSystem">
+      <board_name>best board</board_name>
 
       <front_left_steering_joint>front_left_steering_joint</front_left_steering_joint>
       <front_left_wheel_joint>wheel_front_left_joint</front_left_wheel_joint>

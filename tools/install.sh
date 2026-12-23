@@ -1,0 +1,1 @@
+sudo apt install ros-$ROS_DISTRO-gz-ros2-control ros-$ROS_DISTRO-gz-ros2-control-demos

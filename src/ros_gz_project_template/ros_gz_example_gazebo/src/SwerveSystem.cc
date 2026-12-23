@@ -35,31 +35,19 @@ void SwerveSystem::Configure(const gz::sim::Entity &_entity,
 
   // The subscribe function requires a ref to this own object as handle_command is non static
   // and thus requires to be tied to an object
-  using handle_back_left_command = std::function<void(const gz::msgs::Twist &_msg)>;
-  using handle_back_right_command = std::function<void(const gz::msgs::Twist &_msg)>;
-  using handle_front_left_command = std::function<void(const gz::msgs::Twist &_msg)>;
   using handle_front_right_command = std::function<void(const gz::msgs::Twist &_msg)>;
 
-  handle_back_left_command handle_bl_command = std::bind(&SwerveSystem::handle_command, this, std::placeholders::_1, "back_left_wheel_joint", "back_left_steering_joint");
-  handle_back_right_command handle_br_command = std::bind(&SwerveSystem::handle_command, this, std::placeholders::_1, "back_right_wheel_joint", "back_right_steering_joint");
-  handle_front_left_command handle_fl_command = std::bind(&SwerveSystem::handle_command, this, std::placeholders::_1, "front_left_wheel_joint", "front_left_steering_joint");
-  handle_front_right_command handle_fr_command = std::bind(&SwerveSystem::handle_command, this, std::placeholders::_1, "front_right_wheel_joint", "front_right_steering_joint");
-
-  this->node.Subscribe("/Direction/BackLeft", handle_bl_command);
-  this->node.Subscribe("/Direction/BackRight", handle_br_command);
-  this->node.Subscribe("/Direction/FrontLeft", handle_fl_command);
-  this->node.Subscribe("/Direction/FrontRight", handle_fr_command);
-
-  this->model = gz::sim::Model(_entity);
-
-  // Initialize joint to vel map
-  for (std::string drive_name : DRIVE_UNITS) {
-    this->motor_name_to_velocity[drive_name] = 0;
+  std::pair<std::string, bool> board_fetch = _element->Get<std::string>("board_name", "invalid_board");
+  if (!board_fetch.second) {
+    std::cerr << "Could not fine board! Please define in config" << std::endl;
   }
+  std::cout << board_fetch.first << std::endl;
 
-  for (std::string drive_name : STEERING_UNITS) {
-    this->motor_name_to_rot[drive_name] = 0;
-  }
+  handle_front_right_command handle_command = std::bind(&SwerveSystem::handle_command, this, std::placeholders::_1, "front_right_wheel_joint", "front_right_steering_joint");
+
+  this->node_.Subscribe("/Direction/", handle_command);
+
+  this->model_ = gz::sim::Model(_entity);
 }
 
 void SwerveSystem::PreUpdate(const gz::sim::UpdateInfo &_info,
@@ -80,57 +68,51 @@ void SwerveSystem::PreUpdate(const gz::sim::UpdateInfo &_info,
   }
 
   // Update velocity
-  for (std::string drive_unit : DRIVE_UNITS) {
 
-    gz::sim::Entity drive_unit_e = this->model.JointByName(_ecm, drive_unit);
+  // gz::sim::Entity drive_unit_e = this->model.JointByName(_ecm, drive_unit);
 
+  // if (drive_unit_e != ignition::gazebo::v6::kNullEntity) {
 
-    if (drive_unit_e != ignition::gazebo::v6::kNullEntity) {
+  //   auto drive_value = this->motor_name_to_velocity.find(drive_unit);
 
-      auto drive_value = this->motor_name_to_velocity.find(drive_unit);
-
-      _ecm.SetComponentData<components::JointForceCmd>(drive_unit_e,
-      {drive_value->second});
-    }
-  }
+  //   _ecm.SetComponentData<components::JointForceCmd>(drive_unit_e,
+  //   {drive_value->second});
+  // }
 }
 
 // TODO: To implement better motor control
 void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
-  for (std::string drive_unit : STEERING_UNITS) {
+  // for (std::string drive_unit : STEERING_UNITS) {
 
-    // Get sim object for drive unit
-    gz::sim::Entity drive_unit_e = this->model.JointByName(_ecm, drive_unit);
+  //   // Get sim object for drive unit
+  //   gz::sim::Entity drive_unit_e = this->model_.JointByName(_ecm, drive_unit);
 
-    auto desired_rot = this->motor_name_to_rot.find(drive_unit);
+  //   auto desired_rot = this->motor_name_to_rot.find(drive_unit);
 
-    if (drive_unit_e != ignition::gazebo::v6::kNullEntity 
-        && desired_rot != this->motor_name_to_velocity.end()) {
+  //   if (drive_unit_e != ignition::gazebo::v6::kNullEntity 
+  //       && desired_rot != this->motor_name_to_velocity.end()) {
 
-      // If of type steering, perform control loop logic to set direction
-      ignition::gazebo::v6::components::JointPosition *curr_joint_pos = 
-        _ecm.Component<components::JointPosition>(drive_unit_e);
+  //     // If of type steering, perform control loop logic to set direction
+  //     ignition::gazebo::v6::components::JointPosition *curr_joint_pos = 
+  //       _ecm.Component<components::JointPosition>(drive_unit_e);
 
-      if (curr_joint_pos && !curr_joint_pos->Data().empty()) {
-        double encoder_val = curr_joint_pos->Data()[0];
-        double target_angle = desired_rot->second;
+  //     if (curr_joint_pos && !curr_joint_pos->Data().empty()) {
+  //       double encoder_val = curr_joint_pos->Data()[0];
+  //       double target_angle = desired_rot->second;
 
-        // std::cout << "Current angle " << encoder_val << std::endl;
-        // std::cout << "Desired angle " << target_angle << std::endl;
+  //       // Normalize diff to get optimal direction to travel
+  //       double angular_dir = std::atan2(sin(encoder_val - target_angle), cos(encoder_val - target_angle));
 
-        // Normalize diff to get optimal direction to travel
-        double angular_dir = std::atan2(sin(encoder_val - target_angle), cos(encoder_val - target_angle));
+  //       double desired_vel = PID_P * angular_dir;
+  //       desired_vel = desired_vel;
 
-        double desired_vel = PID_P * angular_dir;
-        desired_vel = desired_vel;
-
-        this->motor_name_to_velocity[drive_unit] = desired_vel;
-      }
-      else {
-        _ecm.CreateComponent(drive_unit_e, components::JointPosition());
-      }
-    }
-  }
+  //       this->motor_name_to_velocity[drive_unit] = desired_vel;
+  //     }
+  //     else {
+  //       _ecm.CreateComponent(drive_unit_e, components::JointPosition());
+  //     }
+  //   }
+  // }
 }
 
 void SwerveSystem::Update(const gz::sim::UpdateInfo &_info,
@@ -155,11 +137,11 @@ void SwerveSystem::handle_command(const gz::msgs::Twist &_msg, std::string _mt, 
 
   std::cout << "getting here" << std::endl;
     
-  // If drive request on motor drive unit that does not exist:
-  if (motor_name_to_velocity.find(_mt) == motor_name_to_velocity.end()) 
-    return;
+  // // If drive request on motor drive unit that does not exist:
+  // if (motor_name_to_velocity.find(_mt) == motor_name_to_velocity.end()) 
+  //   return;
 
-  this->motor_name_to_velocity[_mt] = _msg.linear().x();
-  this->motor_name_to_rot[_rot_mt] = _msg.angular().x();
+  // this->motor_name_to_velocity[_mt] = _msg.linear().x();
+  // this->motor_name_to_rot[_rot_mt] = _msg.angular().x();
 }
 }  // namespace ros_gz_example_gazebo

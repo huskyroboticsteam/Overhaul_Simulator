@@ -38,7 +38,7 @@ For those who are working in the Vmware setup most of the rerun visualizers are 
 ## Helpful launch scripts
 
 For launching rover model in simple sim
-`ros2 launch ros_gz_example_bringup dy2026_rviz.launch.py `
+`ros2 launch overhaul_sim sim_rviz.launch.py `
 
 # Testing
 To send a raw command over the cli to the active node you can do `ign topic -t "/Direction" -m ignition.msgs.Twist -p "linear: {x: 0.5}, angular: {z: 0.05}"`

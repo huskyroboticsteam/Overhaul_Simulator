@@ -50,7 +50,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Rerun C++ SDK for streaming the robot to a Rerun viewer on the host (urdf_to_rerun).
 # Built once here (it compiles a minimal Apache Arrow) and installed to /opt/rerun_cpp_sdk,
-# where ros_gz_example_bringup finds it. Keep RERUN_VERSION equal to the viewer's.
+# where overhaul_sim finds it. Keep RERUN_VERSION equal to the viewer's.
 ARG RERUN_VERSION=0.28.1
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip \
     && rm -rf /var/lib/apt/lists/* \
@@ -92,4 +92,4 @@ COPY --chmod=755 docker/start-desktop.sh /usr/local/bin/start-desktop
 EXPOSE 5901 6080
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["ros2", "launch", "ros_gz_example_bringup", "diff_drive.launch.py"]
+CMD ["ros2", "launch", "overhaul_sim", "diff_drive.launch.py"]
