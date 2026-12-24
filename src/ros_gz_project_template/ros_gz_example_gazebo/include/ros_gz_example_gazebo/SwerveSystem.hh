@@ -22,7 +22,7 @@
 // All others will depend on what your plugin does.
 #include <gz/sim/EventManager.hh>
 #include <gz/sim/System.hh>
-#include <gz/msgs/double.pb.h>
+#include <gz/msgs/float.pb.h>
 #include <gz/msgs/twist.pb.h>
 #include <gz/transport/Node.hh>   
 #include <gz/sim/Model.hh>        // For creating gazebo transport sub pub
@@ -47,7 +47,7 @@ namespace ros_gz_example_gazebo
   // TODO put this into a yaml or some config so we can just fetch this on startup
   const double SUCCESS_THRESH = 0.1;
   const double CONTROL_LOOP_SPEED = 1000000; // Speed in hz
-  const double PID_P = 10.0;
+  const double PID_P = 50.0;
   const double PID_I = 0.1;
   const double PID_D = 0.1;
 
@@ -100,8 +100,8 @@ namespace ros_gz_example_gazebo
                 const gz::sim::EntityComponentManager &_ecm) override;
 
     private:
-      void handle_command_position(const gz::msgs::Double &_msg);
-      void handle_command_velocity(const gz::msgs::Double &_msg);
+      void handle_command_position(const gz::msgs::Float &_msg);
+      void handle_command_velocity(const gz::msgs::Float &_msg);
 
       void update_motor_state(gz::sim::EntityComponentManager &_ecm);
 

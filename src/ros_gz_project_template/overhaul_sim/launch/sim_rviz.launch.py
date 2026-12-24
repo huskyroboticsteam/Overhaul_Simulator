@@ -142,6 +142,13 @@ def generate_launch_description():
         output='both',
         parameters=[{'peripheral': 'launch'}],)
 
+    controller = Node(
+        package='rover',
+        executable='Controller',
+        name='controller',
+        output='both',
+        parameters=[],)
+
     drive = Node(
         package='rover',
         executable='Drive',
@@ -168,6 +175,7 @@ def generate_launch_description():
             rover,
             drive,
             bridge,
+            controller,
         ]),
         # Incredibly dumb but for some reason URDF cannot pull in the 
         TimerAction(

@@ -37,7 +37,7 @@ void SwerveSystem::Configure(const gz::sim::Entity &_entity,
 
   // The subscribe function requires a ref to this own object as handle_command is non static
   // and thus requires to be tied to an object
-  using handle_front_right_command = std::function<void(const gz::msgs::Double &_msg)>;
+  using handle_front_right_command = std::function<void(const gz::msgs::Float &_msg)>;
 
   // <board_name> name of the board, this enables this node to scan for
   // "/board/" + <board_name> + "/power"
@@ -47,8 +47,10 @@ void SwerveSystem::Configure(const gz::sim::Entity &_entity,
   if (!board_fetch.second) {
     std::cerr << "Could not fine board! Please define in config" << std::endl;
   }
-  handle_front_right_command handle_command = std::bind(&SwerveSystem::handle_command_position, this, std::placeholders::_1);
-  this->node_.Subscribe("/board/" + board_fetch.first + "/power", handle_command);
+  handle_front_right_command pos_cmd = std::bind(&SwerveSystem::handle_command_position, this, std::placeholders::_1);
+  this->node_.Subscribe("/board/" + board_fetch.first + "/position", pos_cmd);
+  handle_front_right_command vel_cmd = std::bind(&SwerveSystem::handle_command_velocity, this, std::placeholders::_1);
+  this->node_.Subscribe("/board/" + board_fetch.first + "/velocity", vel_cmd);
 
   std::pair<std::string, bool> sim_joint_name = _element->Get<std::string>("joint_name", "invalid_joint");
   if (!sim_joint_name.second) {
@@ -74,23 +76,30 @@ void SwerveSystem::PreUpdate(const gz::sim::UpdateInfo &_info,
     this->update_motor_state(_ecm);
   }
   else {
-    divider_accum += std::chrono::duration<double>(_info.dt).count();
+    divider_accum += std::chrono::duration<float>(_info.dt).count();
   }
 
   gz::sim::Entity drive_unit_e = this->model_.JointByName(_ecm, this->gz_joint_name);
 
   if (drive_unit_e != ignition::gazebo::v6::kNullEntity) {
 
-    double drive_value = this->velocity;
+    float drive_value = this->velocity;
 
-    _ecm.SetComponentData<components::JointForceCmd>(drive_unit_e,
-    {drive_value});
+    if (this->control_ == 2) {
+      _ecm.RemoveComponent<components::JointVelocityCmd>(drive_unit_e);
+      _ecm.SetComponentData<components::JointForceCmd>(drive_unit_e, {this->velocity});
+    } else {
+      _ecm.RemoveComponent<components::JointForceCmd>(drive_unit_e);
+      _ecm.SetComponentData<components::JointVelocityCmd>(drive_unit_e, {this->velocity});
+    }
   }
 }
 
 // TODO: To implement better motor control
 void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
 
+  // If in velocity set mode, don't simulate PID control
+  if (this->control_ != 2) return;
   // Get sim object for drive unit
   gz::sim::Entity drive_unit_e = this->model_.JointByName(_ecm, this->gz_joint_name);
 
@@ -101,13 +110,13 @@ void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
       _ecm.Component<components::JointPosition>(drive_unit_e);
 
     if (curr_joint_pos && !curr_joint_pos->Data().empty()) {
-      double encoder_val = curr_joint_pos->Data()[0];
-      double target_angle = this->position;
+      float encoder_val = curr_joint_pos->Data()[0];
+      float target_angle = this->position;
 
       // Normalize diff to get optimal direction to travel
-      double angular_dir = std::atan2(sin(encoder_val - target_angle), cos(encoder_val - target_angle));
+      float angular_dir = std::atan2(sin(target_angle - encoder_val), cos(target_angle - encoder_val));
 
-      double desired_vel = PID_P * angular_dir;
+      float desired_vel = PID_P * angular_dir;
       desired_vel = desired_vel;
 
       this->velocity = desired_vel;
@@ -136,19 +145,21 @@ void SwerveSystem::PostUpdate(const gz::sim::UpdateInfo &_info,
   }
 }
 
-void SwerveSystem::handle_command_position(const gz::msgs::Double &_msg) {
+void SwerveSystem::handle_command_position(const gz::msgs::Float &_msg) {
 
-  std::cout << "getting here" << std::endl;
+  std::cout << "Setting pos" << _msg.data() << std::endl;
     
   // // If drive request on motor drive unit that does not exist:
-  this->position = _msg.data();
+  this->position = _msg.data(); 
+  this->control_ = 2;
 }
 
-void SwerveSystem::handle_command_velocity(const gz::msgs::Double &_msg) {
+void SwerveSystem::handle_command_velocity(const gz::msgs::Float &_msg) {
 
-  std::cout << "getting here" << std::endl;
+  std::cout << "Setting vel" << _msg.data() << std::endl;
     
   // // If drive request on motor drive unit that does not exist:
   this->velocity = _msg.data();
+  this->control_ = 1;
 }
 }  // namespace ros_gz_example_gazebo

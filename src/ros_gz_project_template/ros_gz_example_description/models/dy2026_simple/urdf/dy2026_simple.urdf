@@ -1437,6 +1437,10 @@
     <plugin
       filename="SwerveSystem"
       name="ros_gz_example_gazebo::SwerveSystem">
+      <board_name>swerve_bl</board_name>
+      <joint_name>steer_back_left_joint</joint_name>
+    </plugin>
+    <plugin filename="SwerveSystem" name="ros_gz_example_gazebo::SwerveSystem">
       <board_name>drive_bl</board_name>
       <joint_name>wheel_back_left_joint</joint_name>
     </plugin>
