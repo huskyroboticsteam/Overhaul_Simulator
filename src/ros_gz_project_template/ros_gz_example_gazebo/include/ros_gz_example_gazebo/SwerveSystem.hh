@@ -22,6 +22,7 @@
 // All others will depend on what your plugin does.
 #include <gz/sim/EventManager.hh>
 #include <gz/sim/System.hh>
+#include <gz/msgs/double.pb.h>
 #include <gz/msgs/twist.pb.h>
 #include <gz/transport/Node.hh>   
 #include <gz/sim/Model.hh>        // For creating gazebo transport sub pub
@@ -49,11 +50,6 @@ namespace ros_gz_example_gazebo
   const double PID_P = 10.0;
   const double PID_I = 0.1;
   const double PID_D = 0.1;
-
-  struct motor_state {
-    double velocity = 0.0;
-    double position = 0.0;
-  };
 
   // This is the main plugin's class. It must inherit from System and at least
   // one other interface.
@@ -104,9 +100,15 @@ namespace ros_gz_example_gazebo
                 const gz::sim::EntityComponentManager &_ecm) override;
 
     private:
-      void handle_command(const gz::msgs::Twist &_msg, std::string _mt, std::string _rot_mt);
+      void handle_command_position(const gz::msgs::Double &_msg);
+      void handle_command_velocity(const gz::msgs::Double &_msg);
 
       void update_motor_state(gz::sim::EntityComponentManager &_ecm);
+
+      u_int16_t control_ = 1; // Default to vel control only
+      double velocity = 0.0;
+      double position = 0.0;
+      std::string gz_joint_name;
 
       // Object that acts as subscriber and publisher for all inter
       // ROS communication 
@@ -114,8 +116,6 @@ namespace ros_gz_example_gazebo
 
       // Reference to the current model stored during the config state
       gz::sim::Model model_{ignition::gazebo::v6::kNullEntity};
-
-      motor_state curr_motor_state_;
       
       std::vector<DriveRequest> rover_request;
 
