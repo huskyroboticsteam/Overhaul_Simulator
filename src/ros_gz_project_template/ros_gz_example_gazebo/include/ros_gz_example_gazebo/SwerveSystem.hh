@@ -43,14 +43,6 @@ namespace ros_gz_example_gazebo
       gz::msgs::Twist request_state;
   };
 
-  // PID constants
-  // TODO put this into a yaml or some config so we can just fetch this on startup
-  const double SUCCESS_THRESH = 0.001;
-  const double CONTROL_LOOP_SPEED = 1000000; // Speed in hz
-  const double PID_P = 500.0;
-  const double PID_I = 0.1;
-  const double PID_D = 0.1;
-
   // This is the main plugin's class. It must inherit from System and at least
   // one other interface.
   // Here we use `ISystemPostUpdate`, which is used to get results after

@@ -71,27 +71,12 @@ void SwerveSystem::PreUpdate(const gz::sim::UpdateInfo &_info,
   }
 
   // Motor control refresh
-    if (divider_accum >= 1 / CONTROL_LOOP_SPEED) {
-      divider_accum = 0;
-    this->update_motor_state(_ecm);
-  }
-  else {
-    divider_accum += std::chrono::duration<float>(_info.dt).count();
-  }
+  this->update_motor_state(_ecm);
 
   gz::sim::Entity drive_unit_e = this->model_.JointByName(_ecm, this->gz_joint_name);
 
   if (drive_unit_e != ignition::gazebo::v6::kNullEntity) {
-
-    float drive_value = this->velocity;
-
-    if (this->control_ == 2) {
-      _ecm.RemoveComponent<components::JointVelocityCmd>(drive_unit_e);
-      _ecm.SetComponentData<components::JointForceCmd>(drive_unit_e, {this->velocity});
-    } else {
-      _ecm.RemoveComponent<components::JointForceCmd>(drive_unit_e);
-      _ecm.SetComponentData<components::JointVelocityCmd>(drive_unit_e, {this->velocity});
-    }
+    _ecm.SetComponentData<components::JointVelocityCmd>(drive_unit_e, {this->velocity});
   }
 }
 
@@ -116,7 +101,7 @@ void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
       // Normalize diff to get optimal direction to travel
       float angular_dir = std::atan2(sin(target_angle - encoder_val), cos(target_angle - encoder_val));
 
-      float desired_vel = PID_P * angular_dir;
+      float desired_vel = angular_dir;
       desired_vel = desired_vel;
 
       this->velocity = desired_vel;

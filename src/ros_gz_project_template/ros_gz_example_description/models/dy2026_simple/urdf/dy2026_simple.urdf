@@ -1339,14 +1339,16 @@
     <origin xyz="0.0347608 0.0370449 0.206375" rpy="1.57079 1.44838 2.38798"/>
     <parent link="steer_back_left"/>
     <child link="wheel_back_left"/>
-    <axis xyz="0 0 1"/>
+    <!-- Back modules are mounted 180 deg from the front; -Z makes +velocity roll forward on every wheel -->
+    <axis xyz="0 0 -1"/>
     <dynamics damping="20" friction="5"/>
   </joint>
   <joint name="wheel_back_right_joint" type="continuous">
     <origin xyz="0.0119796 0.0493673 0.206375" rpy="-1.57079 -1.03322 -0.238067"/>
     <parent link="steer_back_right"/>
     <child link="wheel_back_right"/>
-    <axis xyz="0 0 1"/>
+    <!-- Back modules are mounted 180 deg from the front; -Z makes +velocity roll forward on every wheel -->
+    <axis xyz="0 0 -1"/>
     <dynamics damping="20" friction="5"/>
   </joint>
   <joint name="wheel_front_right_joint" type="continuous">
