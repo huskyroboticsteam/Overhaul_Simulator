@@ -1302,7 +1302,7 @@
     <child link="steer_front_left"/>
     <axis xyz="0 0 -1"/>
     <dynamics damping="50" friction="10"/>
-    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="5"/>
   </joint>
   <joint name="steer_back_left_joint" type="revolute">
     <origin xyz="0.0748117 -0.479921 -0.034925" rpy="1.570805 -0.753603 1.654780"/>
@@ -1310,7 +1310,7 @@
     <child link="steer_back_left"/>
     <axis xyz="0 0 -1"/>
     <dynamics damping="50" friction="10"/>
-    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="5"/>
   </joint>
   <joint name="steer_back_right_joint" type="revolute">
     <origin xyz="0.0046057 -0.485695 -0.0348742" rpy="-1.570797 0.238063 1.650936"/>
@@ -1318,7 +1318,7 @@
     <child link="steer_back_right"/>
     <axis xyz="0 0 -1"/>
     <dynamics damping="50" friction="10"/>
-    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="5"/>
   </joint>
   <joint name="steer_front_right_joint" type="revolute">
     <origin xyz="-0.0729656 0.480205 -0.0348742" rpy="-1.570798 0.335646 1.650936"/>
@@ -1326,7 +1326,7 @@
     <child link="steer_front_right"/>
     <axis xyz="0 0 -1"/>
     <dynamics damping="50" friction="10"/>
-    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="100" velocity="5"/>
   </joint>
   <joint name="wheel_front_left_joint" type="continuous">
     <origin xyz="-0.0353375 -0.0364952 0.206375" rpy="1.57077 -1.45036 -0.769252"/>

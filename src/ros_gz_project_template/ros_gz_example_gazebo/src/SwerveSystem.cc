@@ -102,7 +102,7 @@ void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
       float angular_dir = std::atan2(sin(target_angle - encoder_val), cos(target_angle - encoder_val));
 
       float desired_vel = angular_dir;
-      desired_vel = desired_vel;
+      desired_vel = desired_vel * speed_scaler;
 
       this->velocity = desired_vel;
     }

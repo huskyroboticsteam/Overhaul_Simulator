@@ -100,6 +100,7 @@ namespace ros_gz_example_gazebo
       u_int16_t control_ = 1; // Default to vel control only
       double velocity = 0.0;
       double position = 0.0;
+      double speed_scaler = 100.0;
       std::string gz_joint_name;
 
       // Object that acts as subscriber and publisher for all inter
