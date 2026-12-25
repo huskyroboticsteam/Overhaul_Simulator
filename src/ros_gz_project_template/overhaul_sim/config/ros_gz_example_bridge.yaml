@@ -18,18 +18,36 @@
   ros_type_name: "std_msgs/msg/Float32"
   gz_type_name: "gz.msgs.Float"
   direction: ROS_TO_GZ
+
 - ros_topic_name: "/board/swerve_br/position"
   gz_topic_name: "/board/swerve_br/position"
   ros_type_name: "std_msgs/msg/Float32"
   gz_type_name: "gz.msgs.Float"
   direction: ROS_TO_GZ
+- ros_topic_name: "/board/drive_br/power"
+  gz_topic_name: "/board/drive_br/velocity"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
 - ros_topic_name: "/board/swerve_fl/position"
   gz_topic_name: "/board/swerve_fl/position"
   ros_type_name: "std_msgs/msg/Float32"
   gz_type_name: "gz.msgs.Float"
   direction: ROS_TO_GZ
+- ros_topic_name: "/board/drive_fl/power"
+  gz_topic_name: "/board/drive_fl/velocity"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+  
 - ros_topic_name: "/board/swerve_fr/position"
   gz_topic_name: "/board/swerve_fr/position"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+- ros_topic_name: "/board/drive_fr/power"
+  gz_topic_name: "/board/drive_fr/velocity"
   ros_type_name: "std_msgs/msg/Float32"
   gz_type_name: "gz.msgs.Float"
   direction: ROS_TO_GZ

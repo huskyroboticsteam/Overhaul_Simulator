@@ -103,7 +103,7 @@ void SwerveSystem::update_motor_state(gz::sim::EntityComponentManager &_ecm) {
   // Get sim object for drive unit
   gz::sim::Entity drive_unit_e = this->model_.JointByName(_ecm, this->gz_joint_name);
 
-  if (drive_unit_e != ignition::gazebo::v6::kNullEntity) {
+  if (drive_unit_e != ignition::gazebo::v6::kNullEntity && this->control_ == 2) {
 
     // If of type steering, perform control loop logic to set direction
     ignition::gazebo::v6::components::JointPosition *curr_joint_pos = 
